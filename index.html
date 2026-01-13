@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WilsonGames | Tecnologia ao seu alcance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --blue-main: #0062cc;
+            --blue-dark: #004a99;
+            --white: #ffffff;
+            --black: #1a1a1a;
+            --gray-light: #f8f9fa;
+            --gray-border: #e0e0e0;
+            --success: #25d366;
+            --warning-bg: #fff3cd;
+            --warning-text: #856404;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --gradient-btn: linear-gradient(135deg, #0062cc, #004a99);
+            --tag-store: #0062cc;
+            --tag-client: #ff9500;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #f0f2f5; color: var(--black); line-height: 1.6; padding-bottom: 100px; }
+        a { text-decoration: none; color: inherit; }
+
+        header { 
+            background: var(--white); padding: 10px 15px; position: sticky; top: 0; z-index: 900; 
+            box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+        }
+        
+        .nav-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .search-container { width: 100%; position: relative; }
+        .search-container input { width: 100%; padding: 12px 45px 12px 15px; border-radius: 25px; border: 1px solid var(--gray-border); background: var(--gray-light); outline: none; }
+        .search-container i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--blue-main); }
+
+        .logo-area { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .logo-area h2 { font-size: 1.1rem; color: var(--blue-main); font-weight: 800; }
+
+        .cart-icon { position: relative; font-size: 1.4rem; color: var(--blue-main); cursor: pointer; }
+        #cart-count { position: absolute; top: -8px; right: -10px; background: #ff3b30; color: white; font-size: 10px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; }
+
+        .info-bar { background: var(--blue-main); color: white; text-align: center; padding: 6px; font-size: 11px; font-weight: 600; }
+
+        .categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 15px; }
+        .cat-card { background: white; padding: 10px 5px; border-radius: 12px; text-align: center; font-size: 9px; font-weight: 700; box-shadow: var(--shadow); color: var(--black); cursor: pointer; }
+        .cat-card i { font-size: 16px; color: var(--blue-main); margin-bottom: 4px; display: block; }
+
+        #sidebar { position: fixed; left: -280px; top: 0; width: 280px; height: 100%; background: var(--white); box-shadow: 5px 0 15px rgba(0,0,0,0.1); transition: 0.4s; z-index: 1001; padding: 30px 20px; overflow-y: auto; }
+        #sidebar.active { left: 0; }
+        .menu-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 5px; display: flex; align-items: center; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .menu-item:hover { background: var(--gray-light); color: var(--blue-main); }
+        .menu-item i { margin-right: 15px; width: 20px; text-align: center; }
+        
+        .submenu { display: none; background: #f9f9f9; border-radius: 8px; margin-bottom: 10px; padding: 5px 0 5px 20px; }
+
+        .product-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; padding: 10px 15px; }
+        .product-card { background: white; border-radius: 15px; padding: 15px; box-shadow: var(--shadow); position: relative; }
+        .badge { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 6px; font-size: 9px; font-weight: 800; color: white; text-transform: uppercase; z-index: 5; }
+        .badge-store { background: var(--tag-store); }
+        .badge-client { background: var(--tag-client); }
+        .location-tag { font-size: 10px; color: var(--blue-main); font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+        .code-tag { display: block; font-size: 9px; color: #888; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; width: fit-content; margin-bottom: 5px; font-family: monospace; }
+        .product-card img { width: 100%; height: 120px; object-fit: contain; margin-bottom: 10px; }
+        .product-name { font-weight: 600; font-size: 14px; height: 40px; overflow: hidden; }
+        .price { color: var(--blue-main); font-size: 17px; font-weight: 800; margin: 8px 0; }
+        .blue-btn { background: var(--gradient-btn); color: white; border: none; padding: 12px; width: 100%; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; overflow-y: auto; padding: 25px; }
+        .payment-note { background: var(--warning-bg); color: var(--warning-text); padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 15px; border-left: 5px solid #ffc107; display: flex; align-items: center; gap: 10px; }
+        
+        .cart-item-row { display: flex; gap: 12px; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; position: relative; }
+        .cart-item-img { width: 65px; height: 65px; object-fit: contain; border-radius: 8px; background: #f9f9f9; border: 1px solid #eee; }
+        .cart-item-info { flex: 1; }
+        .cart-item-info b { display: block; font-size: 14px; margin-bottom: 2px; }
+        .cart-item-info .item-loc { font-size: 10px; color: var(--blue-main); font-weight: bold; }
+        .cart-item-info .item-price { color: var(--blue-main); font-weight: 800; font-size: 13px; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
+
+        #toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 25px; border-radius: 30px; z-index: 3000; transition: 0.5s; }
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 999; }
+        .overlay.active { display: block; }
+
+        .btn-label {
+            position: absolute; right: 65px; background: inherit; padding: 5px 12px; 
+            border-radius: 20px; font-size: 10px; font-weight: bold; white-space: nowrap; 
+            box-shadow: var(--shadow); color: white; pointer-events: none;
+        }
+        @media (max-width: 480px) { .btn-label { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Adicionado ao carrinho!</div>
+    <div class="info-bar"><i class="fas fa-truck"></i> Entregas rápidas em toda Angola</div>
+
+    <header>
+        <div class="nav-top">
+            <div onclick="toggleMenu()" style="cursor: pointer;"><i class="fas fa-bars fa-lg"></i></div>
+            <div class="logo-area" onclick="window.location.reload()">
+                <h2>NexaStore</h2>
+                <small style="font-size: 10px; color: #666;"><i class="fas fa-map-marker-alt"></i> Huila-Lubango</small>
+            </div>
+            <div class="cart-icon" onclick="showCart()">
+                <i class="fas fa-shopping-bag"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="O que você procura hoje?" onkeyup="filterProducts()">
+            <i class="fas fa-search"></i>
+        </div>
+    </header>
+
+    <section class="categories-grid">
+        <div class="cat-card" onclick="window.location.href='jogosps5.html'"><i class="fas fa-gamepad"></i>Jogos</div>
+        <div class="cat-card" onclick="window.location.href='playstation5.html'"><i class="fas fa-playstation"></i>Consolas</div>
+        <div class="cat-card" onclick="window.location.href='acessorio.html'"><i class="fas fa-keyboard"></i>Acessório</div>
+        <div class="cat-card" onclick="window.location.href='computadores.html'"><i class="fas fa-desktop"></i>Computadores</div>
+    </section>
+
+    <div class="overlay" onclick="toggleMenu()" id="overlay"></div>
+
+    <nav id="sidebar">
+        <h3 style="margin-bottom: 20px; color: var(--blue-main);">WilsonGames</h3>
+        
+        <div class="menu-item" onclick="toggleSubmenu('sub-jogos')">
+            <i class="fas fa-gamepad"></i> 
+            <span style="flex:1">Jogos</span>
+            <i class="fas fa-chevron-down" style="font-size:10px;"></i>
+        </div>
+        <div id="sub-jogos" class="submenu">
+            <div class="menu-item" onclick="window.location.href='jogosps5.html'">Jogos PS5</div>
+            <div class="menu-item" onclick="window.location.href='jogosps4.html'">Jogos PS4</div>
+            <div class="menu-item" onclick="window.location.href='jogosps3.html'">Jogos PS3</div>
+        </div>
+
+        <div class="menu-item" onclick="toggleSubmenu('sub-consolas')">
+            <i class="fas fa-playstation"></i> 
+            <span style="flex:1">Consolas</span>
+            <i class="fas fa-chevron-down" style="font-size:10px;"></i>
+        </div>
+        <div id="sub-consolas" class="submenu">
+            <div class="menu-item" onclick="window.location.href='playstation5.html'">Venda de PS5</div>
+            <div class="menu-item" onclick="window.location.href='playstation4.html'">Venda de PS4</div>
+            <div class="menu-item" onclick="window.location.href='playstation3.html'">Venda de PS3</div>
+        </div>
+
+         <div class="menu-item" onclick="window.location.href='computadores.html'"><i class="fas fa-desktop"></i> Computadores</div>
+         <div class="menu-item" onclick="window.location.href='acessorio.html'"><i class="fas fa-keyboard"></i> Acessórios</div>
+         <div class="menu-item" onclick="window.location.href='diversos.html'"><i class="fas fa-box-open"></i> Telefone</div>
+        
+        <hr style="margin: 15px 0; opacity: 0.1;">
+        
+        <div onclick="openSellModal()" class="menu-item" style="color: var(--tag-client); font-weight: bold;">
+            <i class="fas fa-tag"></i> Vender meu Produto
+        </div>
+    </nav>
+
+    <main class="product-container" id="product-list"></main>
+
+    <div onclick="openSellModal()" style="position:fixed; bottom:85px; right:20px; background:var(--tag-client); color:white; width:55px; height:55px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 4px 15px rgba(0,0,0,0.2); z-index:800; cursor:pointer;">
+        <i class="fas fa-tag"></i>
+        <span class="btn-label" style="background:var(--tag-client)">Venda seu Produto</span>
+    </div>
+
+    <a href="https://wa.me/244951053814" target="_blank" style="position:fixed; bottom:20px; right:20px; background:var(--success); color:white; width:55px; height:55px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 4px 15px rgba(0,0,0,0.2); z-index:800; text-decoration:none;">
+        <i class="fab fa-whatsapp"></i>
+        <span class="btn-label" style="background:var(--success)">Fale Conosco</span>
+    </a>
+
+    <div id="cart-modal" class="modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3>Meu Carrinho</h3>
+            <i class="fas fa-times fa-lg" onclick="closeModals()" style="cursor:pointer"></i>
+        </div>
+        <div class="payment-note">
+            <i class="fas fa-info-circle fa-lg"></i>
+            <span><strong>Atenção:</strong> Pagamento no acto da entrega.</span>
+        </div>
+        <div id="cart-items"></div>
+        <div style="margin-top:20px; padding:15px; background:#f8f9fa; border-radius:10px;">
+            <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                <span>Total Estimado:</span>
+                <span><span id="cart-total">0</span> AOA</span>
+            </div>
+        </div>
+        <div style="margin-top:20px;">
+            <div class="form-group"><label>Nome do Cliente</label><input type="text" id="cust-name"></div>
+            <div class="form-group"><label>Contacto WhatsApp</label><input type="tel" id="cust-phone"></div>
+            <div class="form-group"><label>Endereço de Entrega</label><input type="text" id="cust-address"></div>
+            <button class="blue-btn" style="background:var(--success); height:55px;" onclick="finishOrder()">FINALIZAR COMPRA</button>
+        </div>
+    </div>
+
+    <div id="sell-modal" class="modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3>Anunciar meu Produto</h3>
+            <i class="fas fa-times fa-lg" onclick="closeModals()" style="cursor:pointer"></i>
+        </div>
+        <div class="payment-note" style="background:#e3f2fd; color:#0d47a1; border-left-color:#2196f3;">
+            <i class="fas fa-bullhorn fa-lg"></i>
+            <span>Preencha os dados abaixo para enviar o seu produto para análise.</span>
+        </div>
+        <div class="form-group">
+            <label>Seu Nome</label>
+            <input type="text" id="sell-cust-name" placeholder="Ex: Wilson Silva">
+        </div>
+        <div class="form-group">
+            <label>Nome do Produto</label>
+            <input type="text" id="sell-prod-name" placeholder="Ex: Comando PS4 Original">
+        </div>
+        <div class="form-group">
+            <label>Preço (AOA)</label>
+            <input type="number" id="sell-prod-price" placeholder="Ex: 15000">
+        </div>
+        <div class="form-group">
+            <label>Localização</label>
+            <input type="text" id="sell-prod-loc" placeholder="Ex: Lubango (Bairro Comercial)">
+        </div>
+        <div class="form-group">
+            <label>Estado do Produto</label>
+            <select id="sell-prod-status">
+                <option value="Novo">Novo (Na caixa)</option>
+                <option value="Usado - Como Novo">Usado (Como novo)</option>
+                <option value="Usado - Marcas de uso">Usado (Marcas de uso)</option>
+                <option value="Avariado/Peças">Avariado (Para peças)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Descrição Detalhada</label>
+            <textarea id="sell-prod-desc" rows="4" placeholder="Descreva o estado técnica, acessórios inclusos, etc."></textarea>
+        </div>
+        <button class="blue-btn" style="background:var(--tag-client); height:55px;" onclick="finishSellRequest()">
+            <i class="fas fa-paper-plane"></i> ENVIAR PARA WILSONGAMES
+        </button>
+    </div>
+
+    <script>
+        const database = [
+            { id: "WG-00001", nome: "PS4 FAT (não crakeada) ", preco: 195000, imagem: "images/produtos/ps4-fat-2.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS4" },
+            { id: "WG-00002", nome: "Comando PS4 DualShock 4(Usado)", preco: 17500, imagem: "images/produtos/Comando_Ps4.png", local: "Lubango", vendedor: "Particular", badge: "badge-client", categoria: "Acessório PS4" },
+            { id: "WG-00003", nome: "Suporte Para comando Ps4", preco: 9500, imagem: "images/produtos/Carregador_Comando_Ps4.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório PS4" },
+            { id: "WG-00004", nome: "PS4 Slim (Crackeada)", preco: 225000, imagem: "images/produtos/PS4-slim-1.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS4" },
+            { id: "WG-00005", nome: "PS4 fat (Crackeada)", preco: 210000, imagem: "images/produtos/PS4-FAT-1.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS4" },
+            { id: "WG-00006", nome: "PS4 Slim (Não Crackeada)", preco: 200000, imagem: "images/produtos/PS4_slim_2.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS4" },
+            { id: "WG-00007", nome: "PS4 Slim (Nova)", preco: 380000, imagem: "images/produtos/ps4.slim.nova-removebg-preview.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS4" },
+            { id: "WG-00008", nome: "PS3 Slim", preco: 110000, imagem: "images/produtos/ps3.slim-removebg-preview.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS3" },
+            { id: "WG-00009", nome: "PS3 Super Slim", preco: 115000, imagem: "images/produtos/ps3.super-removebg-preview.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS3" },
+            { id: "WG-00010", nome: "PS4 Fat (Nova)", preco: 350000, imagem: "images/produtos/ps4.fat.nova-removebg-preview.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Consola PS4" },
+            { id: "WG-00011", nome: "Teclado Battle Gamer", preco: 55000, imagem: "images/produtos/acessorio/TecladoBattleGamer-.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00012", nome: "Teclado Gamer Spectrum", preco: 70000, imagem: "images/produtos/acessorio/tecladogamerspectrum-.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00013", nome: "Teclado Mecânico Gamer Nox", preco: 80000, imagem: "images/produtos/acessorio/tecladoMecanicoGamerNox.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00014", nome: "Capa De HD Externo 2.5", preco: 5000, imagem: "images/produtos/acessorio/capa2.5.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00015", nome: "Capa De HD Externo 3.0", preco: 8000, imagem: "images/produtos/acessorio/capahd-Photoroom.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00016", nome: "HD Externo 1TB", preco: 35000, imagem: "images/produtos/acessorio/hd1tb.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00017", nome: "HD Externo 2TB", preco: 65000, imagem: "images/produtos/acessorio/hd2tb.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00018", nome: "HD Externo 500GB", preco: 15000, imagem: "images/produtos/acessorio/ht500gb.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00019", nome: "Pen-Drive 8GB", preco: 5000, imagem: "images/produtos/acessorio/pendrive8gb-.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00020", nome: "Pen-Drive 16GB", preco: 10000, imagem: "images/produtos/acessorio/pendrive16gb.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00021", nome: "Pen-Drive 32GB", preco: 15000, imagem: "images/produtos/acessorio/pendrive32gb.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+            { id: "WG-00022", nome: "Bluray Disc", preco: 20000, imagem: "images/produtos/acessorio/bluray1.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store", categoria: "Acessório" },
+        ];
+
+        let cart = [];
+        const adminPhone = "244951053814";
+
+        // FUNÇÃO PARA EMBARALHAR OS PRODUTOS
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function renderProducts(items) {
+            const container = document.getElementById('product-list');
+            if(items.length === 0) {
+                container.innerHTML = "<p style='grid-column: 1/-1; text-align:center; padding:50px;'>Nenhum produto encontrado.</p>";
+                return;
+            }
+            container.innerHTML = items.map(p => `
+                <div class="product-card">
+                    <span class="badge ${p.badge}">${p.vendedor}</span>
+                    <img src="${p.imagem}" alt="${p.nome}" onerror="this.src='https://via.placeholder.com/150?text=Sem+Foto'">
+                    <span class="code-tag">CÓD: ${p.id}</span>
+                    <p class="product-name">${p.nome}</p>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt"></i> Stock: ${p.local}</div>
+                    <p class="price">${p.preco.toLocaleString('pt-AO')} AOA</p>
+                    <button class="blue-btn" onclick="addToCart('${p.id}')">
+                        <i class="fas fa-cart-plus"></i> ADICIONAR
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleMenu() { 
+            document.getElementById('sidebar').classList.toggle('active'); 
+            document.getElementById('overlay').classList.toggle('active'); 
+        }
+
+        function toggleSubmenu(id) {
+            const s = document.getElementById(id);
+            const isVisible = s.style.display === "block";
+            document.querySelectorAll('.submenu').forEach(el => el.style.display = 'none');
+            s.style.display = isVisible ? "none" : "block";
+        }
+
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = "none"); }
+
+        function openSellModal() { 
+            closeModals();
+            document.getElementById('sell-modal').style.display = "block"; 
+            if(document.getElementById('sidebar').classList.contains('active')) toggleMenu();
+        }
+
+        function addToCart(id) {
+            const product = database.find(p => p.id === id);
+            cart.push({...product, cartId: Date.now()});
+            updateCartCount();
+            const t = document.getElementById('toast'); 
+            t.style.top = "20px"; 
+            setTimeout(() => t.style.top = "-100px", 2000);
+        }
+
+        function updateCartCount() { document.getElementById('cart-count').innerText = cart.length; }
+
+        function showCart() {
+            const list = document.getElementById('cart-items');
+            let total = 0;
+            list.innerHTML = cart.length === 0 ? "<p style='text-align:center; padding:20px;'>O seu carrinho está vazio.</p>" : "";
+            
+            cart.forEach(item => {
+                total += item.preco;
+                list.innerHTML += `
+                    <div class="cart-item-row">
+                        <img src="${item.imagem}" class="cart-item-img" onerror="this.src='https://via.placeholder.com/65'">
+                        <div class="cart-item-info">
+                            <b>${item.nome}</b>
+                            <span class="item-loc"><i class="fas fa-map-marker-alt"></i> ${item.local}</span><br>
+                            <span class="item-price">${item.preco.toLocaleString()} AOA</span>
+                        </div>
+                        <i class="fas fa-trash-alt" style="color:#ff3b30; cursor:pointer; padding: 5px;" onclick="removeItem(${item.cartId})"></i>
+                    </div>`;
+            });
+            document.getElementById('cart-total').innerText = total.toLocaleString();
+            document.getElementById('cart-modal').style.display = "block";
+        }
+
+        function removeItem(cartId) {
+            cart = cart.filter(i => i.cartId !== cartId);
+            updateCartCount();
+            showCart();
+        }
+
+        function filterProducts() {
+            const val = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = database.filter(p => p.nome.toLowerCase().includes(val) || p.id.toLowerCase().includes(val));
+            renderProducts(filtered);
+        }
+
+        function finishOrder() {
+            const n = document.getElementById('cust-name').value;
+            const p = document.getElementById('cust-phone').value;
+            const a = document.getElementById('cust-address').value;
+            
+            if(!n || !p || !a) return alert("Por favor, preencha todos os dados de entrega.");
+            if(cart.length === 0) return alert("Adicione produtos ao carrinho primeiro.");
+            
+            let msg = `*NOVO PEDIDO - WILSONGAMES*%0A`;
+            msg += `--------------------------------%0A`;
+            msg += `👤 *Cliente:* ${n}%0A`;
+            msg += `📞 *WhatsApp:* ${p}%0A`;
+            msg += `📍 *Endereço:* ${a}%0A`;
+            msg += `--------------------------------%0A%0A`;
+            msg += `*PRODUTOS:*%0A%0A`;
+
+            cart.forEach((i, idx) => { 
+                msg += `*${idx + 1}. ${i.nome}*%0A`;
+                msg += `🆔 ID: ${i.id}%0A`;
+                msg += `📍 Local: ${i.local}%0A`;
+                msg += `💰 Preço: ${i.preco.toLocaleString()} AOA%0A`;
+                msg += `--------------------------------%0A`;
+            });
+
+            msg += `%0A💰 *TOTAL: ${document.getElementById('cart-total').innerText} AOA*%0A`;
+            msg += `_Pagamento no acto da entrega._`;
+
+            window.open(`https://wa.me/${adminPhone}?text=${msg}`);
+        }
+
+        function finishSellRequest() {
+            const name = document.getElementById('sell-cust-name').value;
+            const prod = document.getElementById('sell-prod-name').value;
+            const price = document.getElementById('sell-prod-price').value;
+            const loc = document.getElementById('sell-prod-loc').value;
+            const status = document.getElementById('sell-prod-status').value;
+            const desc = document.getElementById('sell-prod-desc').value;
+
+            if(!name || !prod || !price || !loc) return alert("Por favor, preencha os dados obrigatórios.");
+
+            let msg = `*SOLICITAÇÃO DE VENDA - WILSONGAMES*%0A%0A`;
+            msg += `👤 *Vendedor:* ${name}%0A`;
+            msg += `📦 *Produto:* ${prod}%0A`;
+            msg += `💰 *Preço:* ${Number(price).toLocaleString()} AOA%0A`;
+            msg += `📍 *Local:* ${loc}%0A`;
+            msg += `✨ *Estado:* ${status}%0A`;
+            msg += `📝 *Descrição:* ${desc}%0A%0A`;
+            msg += `_Aguardo análise para publicação._`;
+
+            window.open(`https://wa.me/${adminPhone}?text=${msg}`);
+        }
+
+        window.onload = () => {
+            // Embaralha o banco de dados antes de renderizar
+            const randomizedProducts = shuffleArray([...database]);
+            renderProducts(randomizedProducts);
+        };
+    </script>
+</body>
+</html>

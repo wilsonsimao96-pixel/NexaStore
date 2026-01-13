@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogos PS4 | WilsonGames</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --blue-main: #0062cc;
+            --blue-dark: #004a99;
+            --white: #ffffff;
+            --black: #1a1a1a;
+            --gray-light: #f8f9fa;
+            --gray-border: #e0e0e0;
+            --success: #25d366;
+            --warning-bg: #fff3cd;
+            --warning-text: #856404;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --gradient-btn: linear-gradient(135deg, #0062cc, #004a99);
+            --tag-store: #0062cc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #f0f2f5; color: var(--black); line-height: 1.6; }
+
+        header { 
+            background: var(--white); padding: 10px 15px; position: sticky; top: 0; z-index: 900; 
+            box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+        }
+        
+        .nav-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .search-container { width: 100%; position: relative; }
+        .search-container input { width: 100%; padding: 12px 45px 12px 15px; border-radius: 25px; border: 1px solid var(--gray-border); background: var(--gray-light); outline: none; }
+        .search-container i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--blue-main); }
+
+        .logo-area { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .logo-area h2 { font-size: 1.1rem; color: var(--blue-main); font-weight: 800; }
+
+        .cart-icon { position: relative; font-size: 1.4rem; color: var(--blue-main); cursor: pointer; }
+        #cart-count { position: absolute; top: -8px; right: -10px; background: #ff3b30; color: white; font-size: 10px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; }
+
+        .info-bar { background: var(--blue-main); color: white; text-align: center; padding: 6px; font-size: 11px; font-weight: 600; }
+
+        #sidebar { position: fixed; left: -280px; top: 0; width: 280px; height: 100%; background: var(--white); box-shadow: 5px 0 15px rgba(0,0,0,0.1); transition: 0.4s; z-index: 1001; padding: 30px 20px; overflow-y: auto; }
+        #sidebar.active { left: 0; }
+        .menu-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 5px; display: flex; align-items: center; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .menu-item:hover { background: var(--gray-light); color: var(--blue-main); }
+        .menu-item i { margin-right: 15px; width: 20px; text-align: center; }
+
+        .product-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; padding: 20px 15px 100px 15px; }
+        .product-card { background: white; border-radius: 15px; padding: 15px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+        .badge { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 6px; font-size: 9px; font-weight: 800; color: white; text-transform: uppercase; z-index: 5; }
+        .badge-store { background: var(--tag-store); }
+        .location-tag { font-size: 10px; color: var(--blue-main); font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+        .code-tag { display: block; font-size: 9px; color: #888; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; width: fit-content; margin-bottom: 5px; font-family: monospace; }
+        .product-card img { width: 100%; height: 120px; object-fit: contain; margin-bottom: 10px; }
+        .product-name { font-weight: 600; font-size: 14px; height: 40px; overflow: hidden; }
+        .price { color: var(--blue-main); font-size: 17px; font-weight: 800; margin: 8px 0; }
+        .blue-btn { background: var(--gradient-btn); color: white; border: none; padding: 12px; width: 100%; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; overflow-y: auto; padding: 25px; }
+        .payment-note { background: var(--warning-bg); color: var(--warning-text); padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 15px; border-left: 5px solid #ffc107; display: flex; align-items: center; gap: 10px; }
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .cart-item-img { width: 50px; height: 50px; object-fit: contain; border-radius: 8px; background: #f9f9f9; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
+
+        #toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 25px; border-radius: 30px; z-index: 3000; transition: 0.5s; }
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 999; }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Adicionado ao carrinho!</div>
+    <div class="info-bar"><i class="fas fa-gamepad"></i> Catálogo Especial WilsonGames</div>
+
+    <header>
+        <div class="nav-top">
+            <div onclick="toggleMenu()" style="cursor: pointer;"><i class="fas fa-bars fa-lg"></i></div>
+            <div class="logo-area" onclick="window.location.href='index.html'">
+                <h2>NexaStore</h2>
+                <small style="font-size: 10px; color: #666;"><i class="fas fa-chevron-left"></i> Voltar ao Início</small>
+            </div>
+            <div class="cart-icon" onclick="showCart()">
+                <i class="fas fa-shopping-bag"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Pesquisar jogos..." onkeyup="filterProducts()">
+            <i class="fas fa-search"></i>
+        </div>
+    </header>
+
+    <div class="overlay" onclick="toggleMenu()" id="overlay"></div>
+
+    <nav id="sidebar">
+        <h3 style="margin-bottom: 20px; color: var(--blue-main);">Categorias</h3>
+        <div class="menu-item" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Início</div>
+    </nav>
+
+    <h2 style="padding: 20px 15px 0 15px; font-size: 1.2rem;">Jogos PlayStation 5</h2>
+
+    <main class="product-container" id="product-list"></main>
+
+    <div id="cart-modal" class="modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3>Meu Carrinho</h3>
+            <i class="fas fa-times fa-lg" onclick="closeModals()" style="cursor:pointer"></i>
+        </div>
+        <div class="payment-note">
+            <i class="fas fa-info-circle fa-lg"></i>
+            <span><strong>Atenção:</strong> Pagamento apenas no acto da entrega.</span>
+        </div>
+        
+        <div id="cart-items"></div>
+
+        <div style="margin-top:20px; padding:15px; background:#f8f9fa; border-radius:10px;">
+            <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                <span>Total Estimado:</span>
+                <span><span id="cart-total">0</span> AOA</span>
+            </div>
+        </div>
+
+        <div style="margin-top:20px;">
+            <div class="form-group"><label>Seu Nome</label><input type="text" id="cust-name" placeholder="Ex: Wilson Manuel"></div>
+            <div class="form-group"><label>WhatsApp</label><input type="tel" id="cust-phone" placeholder="Seu número"></div>
+            <div class="form-group"><label>Local de Entrega (Seu Endereço)</label><input type="text" id="cust-address" placeholder="Ex: Bairro, Rua, Casa nº"></div>
+            <button class="blue-btn" style="background:var(--success); height:55px;" onclick="finishOrder()">FINALIZAR COMPRA</button>
+        </div>
+    </div>
+
+    <script>
+        // BD de Jogos
+        const database = [
+            { id: "PS5-00001", nome: "EA SPORT FC 25", preco: 4500, imagem: "images/Jogos/Ps4/FC26.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store" },
+            { id: "PS5-00002", nome: "Efootball 25", preco: 3000, imagem: "images/Jogos/Ps4/FC26.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store" },
+            { id: "PS5-00003", nome: "Spider-Man 2", preco: 5666, imagem: "images/Jogos/Ps4/FC26.png", local: "Lubango", vendedor: "WilsonGames", badge: "badge-store" },
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('WilsonGamesCart')) || [];
+        const adminPhone = "244951053814";
+
+        // FUNÇÃO PARA EMBARALHAR OS PRODUTOS (ALGORITMO FISHER-YATES)
+        function shuffleArray(array) {
+            let shuffled = [...array]; // Criamos uma cópia para não alterar a DB original permanentemente
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function renderProducts(items) {
+            const container = document.getElementById('product-list');
+            container.innerHTML = items.map(p => `
+                <div class="product-card">
+                    <span class="badge ${p.badge}">${p.vendedor}</span>
+                    <img src="${p.imagem}" alt="${p.nome}">
+                    <span class="code-tag">CÓD: ${p.id}</span>
+                    <p class="product-name">${p.nome}</p>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt"></i> ${p.local}</div>
+                    <p class="price">${p.preco.toLocaleString('pt-AO')} AOA</p>
+                    <button class="blue-btn" onclick="addToCart('${p.id}')">
+                        <i class="fas fa-cart-plus"></i> ADICIONAR
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').innerText = cart.length;
+            localStorage.setItem('WilsonGamesCart', JSON.stringify(cart));
+        }
+
+        function addToCart(id) {
+            const product = database.find(p => p.id === id);
+            cart.push({...product, cartId: Date.now()});
+            updateCartCount();
+            const t = document.getElementById('toast'); 
+            t.style.top = "20px"; 
+            setTimeout(() => t.style.top = "-100px", 2000);
+        }
+
+        function showCart() {
+            const list = document.getElementById('cart-items');
+            let total = 0;
+            list.innerHTML = cart.length === 0 ? "<p style='text-align:center; padding:20px;'>Carrinho vazio.</p>" : "";
+            
+            cart.forEach(item => {
+                total += item.preco;
+                list.innerHTML += `
+                    <div class="cart-item-row">
+                        <div style="display:flex; align-items:center; gap:10px">
+                            <img src="${item.imagem}" class="cart-item-img">
+                            <div>
+                                <b>${item.nome}</b><br>
+                                <small style="color:var(--blue-main)">Loja: ${item.local}</small><br>
+                                <small>${item.preco.toLocaleString()} AOA</small>
+                            </div>
+                        </div>
+                        <i class="fas fa-trash-alt" style="color:red; cursor:pointer" onclick="removeItem(${item.cartId})"></i>
+                    </div>`;
+            });
+            document.getElementById('cart-total').innerText = total.toLocaleString();
+            document.getElementById('cart-modal').style.display = "block";
+        }
+
+        function removeItem(cartId) {
+            cart = cart.filter(i => i.cartId !== cartId);
+            updateCartCount();
+            showCart();
+        }
+
+        function filterProducts() {
+            const val = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = database.filter(p => p.nome.toLowerCase().includes(val));
+            renderProducts(filtered);
+        }
+
+        function finishOrder() {
+            const n = document.getElementById('cust-name').value;
+            const p = document.getElementById('cust-phone').value;
+            const a = document.getElementById('cust-address').value;
+
+            if(!n || !p || !a || cart.length === 0) {
+                return alert("Preencha todos os campos antes de finalizar!");
+            }
+            
+            let msg = `*NOVO PEDIDO - WILSONGAMES*%0A`;
+            msg += `----------------------------%0A`;
+            msg += `*Cliente:* ${n}%0A`;
+            msg += `*WhatsApp:* ${p}%0A`;
+            msg += `*Entregar em:* ${a}%0A`;
+            msg += `----------------------------%0A`;
+            msg += `*PRODUTOS:*%0A`;
+            
+            cart.forEach(i => {
+                msg += `- ${i.nome} [De: ${i.local}]%0A`;
+            });
+            
+            msg += `----------------------------%0A`;
+            msg += `*TOTAL:* ${document.getElementById('cart-total').innerText} AOA%0A`;
+            msg += `_Pagamento na entrega_`;
+
+            window.open(`https://wa.me/${adminPhone}?text=${msg}`);
+        }
+
+        function toggleMenu() { 
+            document.getElementById('sidebar').classList.toggle('active'); 
+            document.getElementById('overlay').classList.toggle('active'); 
+        }
+
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = "none"); }
+
+        // EXECUTAR AO CARREGAR A PÁGINA
+        window.onload = () => {
+            // 1. Embaralha a lista
+            const randomProducts = shuffleArray(database);
+            // 2. Renderiza a lista embaralhada
+            renderProducts(randomProducts);
+            // 3. Atualiza contador do carrinho
+            updateCartCount();
+        };
+    </script>
+</body>
+</html>
